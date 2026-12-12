@@ -125,11 +125,9 @@ require __DIR__ . '/_navigation.php';
                 <input type="hidden" name="username" autocomplete="username" value="<?= student_escape($student['email']) ?>">
                 <input type="hidden" name="csrf_token" value="<?= student_escape(csrf_token()) ?>">
                 <?php foreach (['current_password' => 'Current password','new_password' => 'New password','confirm_password' => 'Confirm new password'] as $field => $label): ?>
-                <div class="mb-3"><label for="<?= $field ?>" class="form-label"><?= $label ?></label>
-                    <div class="input-group">
-                        <input class="form-control" type="password" id="<?= $field ?>" name="<?= $field ?>" required autocomplete="<?= $field === 'current_password' ? 'current-password' : 'new-password' ?>" <?= $field !== 'current_password' ? ($field === 'new_password' ? 'minlength="6" maxlength="72" aria-describedby="password-help password-guidance"' : 'minlength="6" maxlength="72" aria-describedby="password-help password-match"') : '' ?>>
-                        <button type="button" class="btn btn-outline-secondary d-none password-toggle" data-target="<?= $field ?>" aria-controls="<?= $field ?>" aria-pressed="false" aria-label="Show or hide <?= strtolower($label) ?>">Show</button>
-                    </div>
+                <div class="mb-3">
+                    <label class="form-label" for="<?= $field ?>"><?= $label ?></label>
+                    <input class="form-control" type="password" id="<?= $field ?>" name="<?= $field ?>" required autocomplete="<?= $field === 'current_password' ? 'current-password' : 'new-password' ?>" <?= $field !== 'current_password' ? ($field === 'new_password' ? 'minlength="6" maxlength="72" aria-describedby="password-help password-guidance"' : 'minlength="6" maxlength="72" aria-describedby="password-help password-match"') : '' ?>>
                     <?php if ($field === 'new_password'): ?>
                     <div id="password-guidance" class="profile-password-guidance mt-2" hidden>
                         <div class="d-flex flex-wrap justify-content-between gap-2 small"><strong>Password length</strong><span id="password-length" class="portal-number">0 characters</span></div>
@@ -148,5 +146,5 @@ require __DIR__ . '/_navigation.php';
         </div></section>
     </div>
 </div>
-<script src="profile.js" defer></script>
+<script src="<?= BASE_URL ?>assets/js/student-profile.js" defer></script>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

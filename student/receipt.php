@@ -19,8 +19,8 @@ $id = (int) $row['feedback_id'];
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FeedbackSys - Receipt <?= $id ?></title>
-<link rel="stylesheet" href="receipt.css">
-<script src="receipt.js" defer></script>
+<link rel="stylesheet" href="<?= BASE_URL ?>assets/css/receipt.css">
+<script src="<?= BASE_URL ?>assets/js/receipt-print.js" defer></script>
 </head>
 <body>
 <nav class="toolbar" aria-label="Receipt actions">

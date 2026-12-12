@@ -116,7 +116,7 @@ require __DIR__ . '/_navigation.php';
             <input type="hidden" name="csrf_token" value="<?= student_escape(csrf_token()) ?>">
             <h2 class="h5 fw-semibold">Course evaluation</h2>
             <p class="small text-body-secondary">Choose one rating per question. All ratings and general comments are required.</p>
-            <div class="student-survey-progress mb-4 p-3 rounded-3">
+            <div class="mb-4 p-3 rounded-3 bg-body-tertiary border">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <span class="fw-semibold small">Question progress</span>
                     <span id="survey-progress-label" class="small text-body-secondary" aria-live="polite"><?= $answeredCount ?> of <?= $questionCount ?> answered</span>
@@ -145,15 +145,15 @@ require __DIR__ . '/_navigation.php';
                 <span id="comments-help">Be specific, respectful and constructive. Maximum 4,000 characters.</span>
                 <span id="comments-count" class="text-nowrap"><?= $commentLength === false ? 0 : $commentLength ?> / 4000 characters</span>
             </div>
-            <div class="student-survey-progress p-3 rounded-3 mb-3">
+            <div class="p-3 rounded-3 mb-3 bg-body-tertiary border">
                 <div class="fw-semibold small mb-1">Before you submit</div>
                 <p class="small text-body-secondary mb-0">Review your answers carefully. Each course assignment can be reviewed only once.</p>
             </div>
             <button class="btn btn-primary px-4" type="submit">Submit Feedback</button>
         </div>
     </form>
-    <?php $surveyVersion = hash_file('sha256', __DIR__ . '/survey.js'); ?>
-    <script src="<?= BASE_URL ?>student/survey.js<?= $surveyVersion ? '?v=' . $surveyVersion : '' ?>" defer></script>
+    <?php $surveyVersion = hash_file('sha256', __DIR__ . '/../assets/js/student-survey.js'); ?>
+    <script src="<?= BASE_URL ?>assets/js/student-survey.js<?= $surveyVersion ? '?v=' . $surveyVersion : '' ?>" defer></script>
     <?php endif; ?>
 </div>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

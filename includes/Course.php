@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/departments.php';
+
 /**
  * Course catalog data access for admin/courses/*.
  */
@@ -13,7 +15,7 @@ class Course
     {
         $sql = "SELECT c.*, u.name AS teacher_name
                 FROM courses c
-                LEFT JOIN course_assignments ca ON ca.course_id = c.course_id
+                LEFT JOIN course_assignments ca ON ca.course_id = c.course_id AND ca.is_active = 1
                 LEFT JOIN users u ON u.user_id = ca.teacher_id
                 WHERE 1 = 1";
         $params = [];
@@ -43,7 +45,7 @@ class Course
         $stmt = $this->pdo->prepare(
             'SELECT c.*, ca.teacher_id
              FROM courses c
-             LEFT JOIN course_assignments ca ON ca.course_id = c.course_id
+             LEFT JOIN course_assignments ca ON ca.course_id = c.course_id AND ca.is_active = 1
              WHERE c.course_id = ?'
         );
         $stmt->execute([$id]);
@@ -101,8 +103,21 @@ class Course
             }
         }
 
+        if (!$errors && !in_array($data['department'], DEPARTMENTS, true)
+            && (!$id || $data['department'] !== ($this->find($id)['department'] ?? null))) {
+            $errors[] = 'Select a department from the list.';
+        }
+
         if (!$errors && $this->exists($data['course_code'], $data['semester'], $data['section'], $id)) {
             $errors[] = 'That course code already exists for this semester and section.';
+        }
+
+        if (($data['teacher_id'] ?? '') !== '') {
+            $teacher = $this->pdo->prepare("SELECT user_id FROM users WHERE user_id = ? AND role = 'teacher' AND is_verified = 1");
+            $teacher->execute([$data['teacher_id']]);
+            if ((string) $teacher->fetchColumn() !== (string) $data['teacher_id']) {
+                $errors[] = 'Select a verified teacher.';
+            }
         }
 
         return $errors;
@@ -112,7 +127,28 @@ class Course
     public function save(array $data, ?int $id = null): int
     {
         $this->pdo->beginTransaction();
+        try {
+            $id = $this->saveCourse($data, $id);
+            // Retain old assignments so feedback stays with the teacher who received it.
+            $this->pdo->prepare('UPDATE course_assignments SET is_active = 0 WHERE course_id = ? AND is_active = 1')
+                ->execute([$id]);
+            if (($data['teacher_id'] ?? '') !== '') {
+                $this->pdo->prepare('INSERT INTO course_assignments (course_id, teacher_id) VALUES (?, ?)
+                                     ON DUPLICATE KEY UPDATE is_active = 1')
+                    ->execute([$id, (int) $data['teacher_id']]);
+            }
+            $this->pdo->commit();
+            return $id;
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
 
+    private function saveCourse(array $data, ?int $id): int
+    {
         if ($id === null) {
             $this->pdo->prepare(
                 'INSERT INTO courses (course_code, course_name, department, semester, section)
@@ -129,14 +165,6 @@ class Course
                 $data['course_code'], $data['course_name'], $data['department'], $data['semester'], $data['section'], $id,
             ]);
         }
-
-        $this->pdo->prepare('DELETE FROM course_assignments WHERE course_id = ?')->execute([$id]);
-        if (($data['teacher_id'] ?? '') !== '') {
-            $this->pdo->prepare('INSERT INTO course_assignments (course_id, teacher_id) VALUES (?, ?)')
-                ->execute([$id, (int) $data['teacher_id']]);
-        }
-
-        $this->pdo->commit();
 
         return $id;
     }

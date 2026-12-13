@@ -11,10 +11,7 @@ function eligible_assignment(PDO $pdo, int $assignmentId, bool $lock = false): a
         FROM course_assignments ca JOIN courses c ON c.course_id = ca.course_id
         JOIN users t ON t.user_id = ca.teacher_id AND t.role = 'teacher' AND t.is_verified = 1
         JOIN users s ON s.user_id = ? AND s.role = 'student' AND s.is_verified = 1
-        WHERE ca.assignment_id = ? AND TRIM(s.department) <> '' AND TRIM(s.semester) <> ''
-        AND TRIM(s.section) <> '' AND LOWER(TRIM(s.department)) = LOWER(TRIM(c.department))
-        AND LOWER(TRIM(s.semester)) = LOWER(TRIM(c.semester))
-        AND LOWER(TRIM(s.section)) = LOWER(TRIM(c.section))" . ($lock ? ' FOR UPDATE' : ''));
+        WHERE ca.assignment_id = ? AND ca.is_active = 1 AND " . STUDENT_CLASS_MATCH . ($lock ? ' FOR UPDATE' : ''));
     $stmt->execute([student_id(), $assignmentId]);
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }

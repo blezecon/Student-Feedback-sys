@@ -93,8 +93,8 @@ require __DIR__ . '/_navigation.php';
             <h3 class="h6 fw-semibold mb-1">Academic information</h3>
             <p class="small text-body-secondary mb-3">Managed by your institution</p>
             <dl class="profile-academic mb-0">
-                <?php foreach (['Roll / registration number' => $student['student_number'], 'Department' => strtoupper((string) $student['department']), 'Semester' => $student['semester'], 'Section' => $student['section']] as $label => $value): ?>
-                <div><dt class="small text-body-secondary"><?= student_escape($label) ?></dt><dd class="mb-0 fw-medium text-break"><?= student_escape($value ?: 'Not provided') ?></dd></div>
+                <?php foreach (['Roll / registration number' => $student['student_number'], 'Department' => $student['department'], 'Semester' => $student['semester'], 'Section' => $student['section']] as $label => $value): ?>
+                <div><dt class="small text-body-secondary"><?= student_escape($label) ?></dt><dd class="mb-0 fw-medium text-break"><?= student_escape(trim((string) $value) !== '' ? $value : 'Not provided') ?></dd></div>
                 <?php endforeach; ?>
             </dl>
             <div class="profile-note mt-3"><strong class="small">Need a correction?</strong><p class="small text-body-secondary mb-0 mt-1">Contact your administrator to update your academic details or email address.</p></div>

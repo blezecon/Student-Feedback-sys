@@ -24,9 +24,14 @@ if ($currentStatus === false) {
 if (!in_array($newStatus, a_allowed_transitions($currentStatus), true)) {
     set_flash('danger', "Invalid status transition from '$currentStatus' to '$newStatus'.");
 } else {
-    $pdo->prepare('UPDATE feedback SET status = ? WHERE feedback_id = ?')
-        ->execute([$newStatus, $feedbackId]);
-    set_flash('success', 'Feedback #' . $feedbackId . ' marked as ' . ucfirst($newStatus) . '.');
+    $update = $pdo->prepare('UPDATE feedback SET status = ?, status_updated_at = CURRENT_TIMESTAMP
+                             WHERE feedback_id = ? AND status = ?');
+    $update->execute([$newStatus, $feedbackId, $currentStatus]);
+    if ($update->rowCount()) {
+        set_flash('success', 'Feedback #' . $feedbackId . ' marked as ' . ucfirst($newStatus) . '.');
+    } else {
+        set_flash('warning', 'Feedback changed. Check its current status before trying again.');
+    }
 }
 
 $target = $redirectToDetail

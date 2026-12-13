@@ -35,6 +35,8 @@ podman compose up -d
 
 The database schema in `database/schema.sql` imports automatically on first boot.
 
+For an existing database without `course_assignments.is_active` and `feedback.status_updated_at`, run `database/upgrade_feedback.sql` once before using the updated app. Import `database/schema.sql` to add the default questions and sample courses. Existing records with matching keys are preserved.
+
 ### 3. Open in browser
 
 Visit **http://localhost:8000**

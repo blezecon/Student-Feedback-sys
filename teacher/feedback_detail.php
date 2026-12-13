@@ -96,7 +96,7 @@ $courseStmt = $pdo->prepare(
     'SELECT ca.assignment_id, c.course_code, c.course_name, c.department, c.semester, c.section
      FROM course_assignments ca
      JOIN courses c ON c.course_id = ca.course_id
-     WHERE ca.assignment_id = ? AND ca.teacher_id = ?'
+     WHERE ca.assignment_id = ? AND ca.teacher_id = ? AND ca.is_active = 1'
 );
 $courseStmt->execute([$assignmentId, $teacherId]);
 $course = $courseStmt->fetch();

@@ -2,7 +2,7 @@
 require_once __DIR__ . '/_helpers.php';
 
 $teacherId = t_id();
-$stmt = $pdo->prepare("SELECT name, email, phone, employee_id, department, created_at FROM users WHERE user_id = ? AND role = 'teacher' AND is_verified = 1");
+$stmt = $pdo->prepare("SELECT name, email, phone, employee_id, created_at FROM users WHERE user_id = ? AND role = 'teacher' AND is_verified = 1");
 $stmt->execute([$teacherId]);
 $teacher = $stmt->fetch();
 if (!$teacher) {
@@ -107,8 +107,6 @@ require __DIR__ . '/_navigation.php';
                 <dl class="mb-0 small">
                     <dt class="text-body-secondary">Employee ID</dt>
                     <dd class="fw-semibold mb-3"><?= t_esc($teacher['employee_id'] ?: 'Not provided') ?></dd>
-                    <dt class="text-body-secondary">Department</dt>
-                    <dd class="fw-semibold mb-3"><?= t_esc($teacher['department'] ?: 'Not provided') ?></dd>
                     <dt class="text-body-secondary">Member Since</dt>
                     <dd class="fw-semibold mb-0"><?= t_esc(date('d M Y', strtotime($teacher['created_at']))) ?></dd>
                 </dl>

@@ -3,6 +3,11 @@ require_once __DIR__ . '/../includes/auth_check_student.php';
 require_once __DIR__ . '/../includes/flash.php';
 require_once __DIR__ . '/../includes/csrf.php';
 
+const STUDENT_CLASS_MATCH = "TRIM(s.department) <> '' AND TRIM(s.semester) <> '' AND TRIM(s.section) <> ''
+    AND LOWER(TRIM(s.department)) = LOWER(TRIM(c.department))
+    AND LOWER(TRIM(s.semester)) = LOWER(TRIM(c.semester))
+    AND LOWER(TRIM(s.section)) = LOWER(TRIM(c.section))";
+
 function student_escape($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }

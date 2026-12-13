@@ -22,7 +22,7 @@ function a_status_badge(string $status): string
 function a_allowed_transitions(string $currentStatus): array
 {
     return match ($currentStatus) {
-        'submitted' => ['reviewed', 'resolved'],
+        'submitted' => ['reviewed'],
         'reviewed' => ['resolved'],
         default => [],
     };

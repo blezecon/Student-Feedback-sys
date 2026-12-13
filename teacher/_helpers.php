@@ -65,7 +65,7 @@ function t_assigned_courses(PDO $pdo, int $teacherId): array
          JOIN courses c ON c.course_id = ca.course_id
          LEFT JOIN feedback f ON f.assignment_id = ca.assignment_id
          LEFT JOIN feedback_answers fa ON fa.feedback_id = f.feedback_id
-         WHERE ca.teacher_id = ?
+         WHERE ca.teacher_id = ? AND ca.is_active = 1
          GROUP BY ca.assignment_id, c.course_id, c.course_code, c.course_name, c.department, c.semester, c.section
          ORDER BY c.semester, c.course_code, c.section"
     );
@@ -84,7 +84,7 @@ function t_course_feedback(PDO $pdo, int $teacherId, ?int $assignmentId = null, 
             JOIN course_assignments ca ON ca.assignment_id = f.assignment_id
             JOIN courses c ON c.course_id = ca.course_id
             LEFT JOIN feedback_answers fa ON fa.feedback_id = f.feedback_id
-            WHERE ca.teacher_id = ?";
+            WHERE ca.teacher_id = ? AND ca.is_active = 1";
     $params = [$teacherId];
     if ($assignmentId !== null) {
         $sql .= ' AND ca.assignment_id = ?';
@@ -110,7 +110,7 @@ function t_feedback_detail(PDO $pdo, int $teacherId, int $feedbackId): ?array
          FROM feedback f
          JOIN course_assignments ca ON ca.assignment_id = f.assignment_id
          JOIN courses c ON c.course_id = ca.course_id
-         WHERE f.feedback_id = ? AND ca.teacher_id = ?'
+         WHERE f.feedback_id = ? AND ca.teacher_id = ? AND ca.is_active = 1'
     );
     $stmt->execute([$feedbackId, $teacherId]);
     $row = $stmt->fetch();

@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 require_once __DIR__ . '/../config/db_connect.php';
 require_once __DIR__ . '/../includes/mailer.php';
+require_once __DIR__ . '/../includes/departments.php';
 /** @var PDO $pdo */
 
 // Redirect if already logged in
@@ -38,10 +39,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone          = trim($_POST['phone'] ?? '');
     $password       = $_POST['password'] ?? '';
     $confirmPass    = $_POST['confirm_password'] ?? '';
-    $department     = trim($_POST['department'] ?? '');
+    $department     = $role === 'student' && is_string($_POST['department'] ?? null) ? trim($_POST['department']) : '';
     $student_number = trim($_POST['student_number'] ?? '');
     $semester       = trim($_POST['semester'] ?? '');
-    $section        = trim($_POST['section'] ?? '');
+    $section        = is_string($_POST['section'] ?? null) ? trim($_POST['section']) : '';
     $employee_id    = trim($_POST['employee_id'] ?? '');
 
     $formData = compact('role', 'name', 'email', 'phone', 'department', 'student_number', 'semester', 'section', 'employee_id');
@@ -64,11 +65,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($role === 'student') {
+        if (!in_array($department, DEPARTMENTS, true)) {
+            $errors[] = 'Select a department from the list.';
+        }
         if ($student_number === '') {
             $errors[] = 'Student Roll Number is required.';
         }
         if ($semester === '') {
             $errors[] = 'Semester is required.';
+        }
+        if ($section === '') {
+            $errors[] = 'Section is required.';
+        } elseif (mb_strlen($section) > 20) {
+            $errors[] = 'Section must not exceed 20 characters.';
         }
         $employee_id = null; // Ensure null for student
     } elseif ($role === 'teacher') {
@@ -124,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $employee_id ?: null,
             $department ?: null,
             $semester ?: null,
-            $section ?: null,
+            $section,
             $otp
         ]);
 
@@ -160,7 +169,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="<?= BASE_URL ?>auth/register.php" novalidate>
+                <form method="POST" action="<?= BASE_URL ?>auth/register.php">
                     <!-- Role Selection -->
                     <div class="mb-4">
                         <label class="form-label fw-semibold d-block">I am a:</label>
@@ -194,13 +203,12 @@ require_once __DIR__ . '/../includes/header.php';
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="department" class="form-label">Department</label>
-                        <input type="text" class="form-control" id="department" name="department" value="<?= htmlspecialchars($formData['department']) ?>" placeholder="e.g. Computer Science">
-                    </div>
-
                     <!-- Student-Specific Fields (Hidden when teacher is chosen) -->
                     <div id="student-fields" class="<?= $formData['role'] === 'teacher' ? 'd-none' : '' ?>">
+                        <div class="mb-3">
+                            <label for="department" class="form-label">Department <span class="text-danger">*</span></label>
+                            <?php department_select($formData['department']); ?>
+                        </div>
                         <div class="mb-3">
                             <label for="student_number" class="form-label">Student Roll / Reg Number <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="student_number" name="student_number" value="<?= htmlspecialchars($formData['student_number']) ?>" data-required="true" placeholder="e.g. 2024CS042">
@@ -219,8 +227,8 @@ require_once __DIR__ . '/../includes/header.php';
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label for="section" class="form-label">Section</label>
-                                <input type="text" class="form-control" id="section" name="section" value="<?= htmlspecialchars($formData['section']) ?>" placeholder="e.g. A">
+                                <label for="section" class="form-label">Section <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="section" name="section" value="<?= htmlspecialchars($formData['section']) ?>" placeholder="e.g. A" maxlength="20" required>
                             </div>
                         </div>
                     </div>

@@ -76,8 +76,7 @@ require_once __DIR__ . '/../../includes/header.php';
 
                         <div class="col-12 col-md-6">
                             <label for="department" class="form-label">Department</label>
-                            <input type="text" class="form-control" id="department" name="department"
-                                   value="<?= htmlspecialchars($form['department']) ?>" placeholder="e.g. BCA" required>
+                            <?php department_select($form['department']); ?>
                         </div>
 
                         <div class="col-6 col-md-3">

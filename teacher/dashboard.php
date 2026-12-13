@@ -11,7 +11,7 @@ $stmt = $pdo->prepare(
      FROM course_assignments ca
      LEFT JOIN feedback f ON f.assignment_id = ca.assignment_id
      LEFT JOIN feedback_answers fa ON fa.feedback_id = f.feedback_id
-     WHERE ca.teacher_id = ?'
+     WHERE ca.teacher_id = ? AND ca.is_active = 1'
 );
 $stmt->execute([$teacherId]);
 $summary = $stmt->fetch();

@@ -19,10 +19,7 @@ $stmt = $pdo->prepare("SELECT COUNT(*) AS eligible, COUNT(f.feedback_id) AS comp
     JOIN users t ON t.user_id = ca.teacher_id AND t.role = 'teacher' AND t.is_verified = 1
     JOIN users s ON s.user_id = ? AND s.role = 'student' AND s.is_verified = 1
     LEFT JOIN feedback f ON f.assignment_id = ca.assignment_id AND f.student_id = s.user_id
-    WHERE TRIM(s.department) <> '' AND TRIM(s.semester) <> '' AND TRIM(s.section) <> ''
-      AND LOWER(TRIM(s.department)) = LOWER(TRIM(c.department))
-      AND LOWER(TRIM(s.semester)) = LOWER(TRIM(c.semester))
-      AND LOWER(TRIM(s.section)) = LOWER(TRIM(c.section))");
+    WHERE ca.is_active = 1 AND " . STUDENT_CLASS_MATCH);
 $stmt->execute([student_id()]);
 $progress = $stmt->fetch();
 $eligible = (int) $progress['eligible'];
@@ -39,7 +36,7 @@ require __DIR__ . '/_navigation.php';
     <div>
         <div class="small text-uppercase fw-semibold text-primary mb-2">Student portal</div>
         <h1 class="h3 fw-bold mb-2">Welcome, <?= student_escape($student['name']) ?></h1>
-        <p class="text-body-secondary mb-0"><?= student_escape(strtoupper((string) $student['department'])) ?> &middot; <?= student_escape($student['semester']) ?> &middot; Section <?= student_escape($student['section'] ?: 'Not set') ?></p>
+        <p class="text-body-secondary mb-0"><?= student_escape($student['department']) ?> &middot; <?= student_escape($student['semester']) ?> &middot; Section <?= student_escape($student['section'] ?: 'Not set') ?></p>
     </div>
     <a href="catalog.php" class="btn btn-primary">Browse Course Catalog <span aria-hidden="true">&rarr;</span></a>
 </div>
